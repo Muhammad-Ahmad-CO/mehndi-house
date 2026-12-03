@@ -216,28 +216,17 @@ body {
   font-size: 20px;
 }
 
-/* ---- Preloader (Dec 2026, v2) — original code; behaviour after the MIT
-   21st.dev Hand-Lettered Poster Preloader + Circle Reveal Loader,
-   re-implemented from their descriptions only. Palette is the site's own.
-   A layered ceremony: mandala blooms in stages, a henna-cone stroke
-   pipes a paisley curl, the wordmark rises and takes a gold shimmer,
-   a seal of circular text turns, gold dust drifts, and the stage lifts
-   away through a growing Mughal-arch opening. ---- */
+/* ---- Preloader (Dec 2026, v3) — original code. v2's staged ceremony
+   (petals blooming one by one, paisley stroke, turning seal text, gold
+   dust, letter-by-letter rise, arch-mask exit) read as a broken load.
+   v3 is plain and professional: one static mandala mark, the wordmark
+   fading in once as a whole, one thin gold progress line + counter,
+   gentle fade-out. Nothing rotates or draws itself in stages. ---- */
 .mh-pl-wrap {
   position: fixed;
   inset: 0;
   z-index: 2000;
   pointer-events: none;
-}
-.mh-pl-maskdef {
-  position: absolute;
-  width: 0;
-  height: 0;
-  overflow: hidden;
-}
-.mh-pl-archhole {
-  /* The scale origin is baked into the inline transform (see Preloader):
-     transform-box collapses inside a <mask>, so fill-box cannot be used. */
 }
 .mh-pl {
   position: absolute;
@@ -248,14 +237,9 @@ body {
   color: #5a181c;
   overflow: hidden;
   pointer-events: auto;
-  /* Exit: the parchment lifts away through a growing arch hole. If the
-     mask ever failed to apply, the delayed fade below still clears the
-     stage gracefully instead of popping it away. */
-  transition: opacity 0.45s ease 0.5s;
+  transition: opacity 0.45s ease;
 }
 .mh-pl-wrap.is-done .mh-pl {
-  -webkit-mask-image: url(#mh-pl-archmask);
-  mask-image: url(#mh-pl-archmask);
   opacity: 0;
 }
 .mh-pl-in {
@@ -264,32 +248,21 @@ body {
   align-items: center;
   gap: 14px;
   padding: 0 20px;
-  transition: opacity 0.3s ease;
+  /* Whole composition fades in once, as one piece. */
+  animation: mh-pl-fadein 0.6s ease both;
 }
-.mh-pl-wrap.is-done .mh-pl-in {
-  opacity: 0;
-}
-.mh-pl-dust {
-  position: absolute;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 233, 168, 0.95), rgba(198, 154, 72, 0.55) 60%, transparent 75%);
-  opacity: 0.35;
-  animation: mh-pl-dust 5s ease-in-out infinite alternate;
-}
-@keyframes mh-pl-dust {
+@keyframes mh-pl-fadein {
   from {
-    transform: translateY(10px);
-    opacity: 0.15;
+    opacity: 0;
   }
   to {
-    transform: translateY(-16px);
-    opacity: 0.65;
+    opacity: 1;
   }
 }
 .mh-pl-ring {
   flex: none;
   min-width: 0;
-  width: clamp(190px, 46vw, 260px);
+  width: clamp(150px, 36vw, 180px);
   aspect-ratio: 1;
 }
 .mh-pl-ring svg {
@@ -297,81 +270,6 @@ body {
   width: 100%;
   height: auto;
   overflow: visible;
-}
-/* Outer scalloped ring draws itself in. */
-.mh-pl-draw {
-  stroke-dashoffset: 100;
-  animation: mh-pl-draw 0.9s ease-in-out 0.05s forwards;
-}
-@keyframes mh-pl-draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-.mh-pl-fadein {
-  opacity: 0;
-  animation: mh-pl-fadein 0.8s ease 0.35s forwards;
-}
-@keyframes mh-pl-fadein {
-  to {
-    opacity: 1;
-  }
-}
-/* Petal rings unfurl one petal after another. */
-.mh-pl-petal {
-  opacity: 0;
-  transform: scale(0.2);
-  transform-box: view-box;
-  transform-origin: 160px 160px;
-  animation: mh-pl-unfurl 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-}
-@keyframes mh-pl-unfurl {
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-/* Rosette core blooms open. */
-.mh-pl-core {
-  opacity: 0;
-  transform: scale(0.4);
-  transform-box: view-box;
-  transform-origin: 160px 160px;
-  animation: mh-pl-unfurl 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.65s forwards;
-}
-/* Turning seal of circular text around the mandala. */
-.mh-pl-seal {
-  animation: mh-pl-sealspin 36s linear infinite;
-  transform-box: view-box;
-  transform-origin: 160px 160px;
-}
-@keyframes mh-pl-sealspin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-.mh-pl-sealtext {
-  font-family: Cinzel, Georgia, serif;
-  font-size: 11.5px;
-  letter-spacing: 2.6px;
-  fill: #8a6a3b;
-}
-/* Henna-cone stroke: the paisley curl pipes itself across the mandala. */
-.mh-pl-paisley {
-  stroke-dashoffset: 100;
-  animation: mh-pl-draw 0.9s ease-in-out 0.7s forwards;
-}
-.mh-pl-tip {
-  opacity: 0;
-  animation: mh-pl-tipfade 0.45s ease 1.65s both;
-}
-@keyframes mh-pl-tipfade {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
 }
 .mh-pl-word {
   margin: 0;
@@ -382,41 +280,10 @@ body {
   text-align: center;
   white-space: nowrap;
 }
-.mh-pl-word span {
-  display: inline-block;
-  /* Rise, then a gold shimmer sweep across the settled letters. */
-  background: linear-gradient(100deg, #5a181c 42%, #a8822f 48%, #ffe9a8 50%, #a8822f 52%, #5a181c 58%);
-  background-size: 250% 100%;
-  background-position: 110% 0;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: mh-pl-letter 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both, mh-pl-shine 0.9s ease both;
-}
-@keyframes mh-pl-letter {
-  from {
-    opacity: 0;
-    transform: translateY(26px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes mh-pl-shine {
-  from {
-    background-position: 110% 0;
-  }
-  to {
-    background-position: -110% 0;
-  }
-}
 .mh-pl-tag {
   display: flex;
   align-items: center;
   gap: 14px;
-  opacity: 0;
-  animation: mh-pl-fadein 0.7s ease 1.5s forwards;
 }
 .mh-pl-tag i {
   display: block;
@@ -445,8 +312,6 @@ body {
   text-transform: uppercase;
   text-align: center;
   color: #8a6a3b;
-  opacity: 0;
-  animation: mh-pl-fadein 0.7s ease 1.65s forwards;
 }
 .mh-pl-bar {
   width: min(260px, 64vw);
@@ -456,6 +321,7 @@ body {
 }
 .mh-pl-bar i {
   display: block;
+  position: relative;
   height: 100%;
   background: #c69a48;
   transition: width 0.12s linear;
@@ -476,36 +342,6 @@ body {
   font-size: 15px;
   letter-spacing: 0.22em;
   color: #5a181c;
-}
-.mh-pl-expand {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 60vmin;
-  height: 60vmin;
-  margin: -30vmin 0 0 -30vmin;
-  border: 1px solid rgba(198, 154, 72, 0.85);
-  border-radius: 50%;
-  opacity: 0;
-}
-.mh-pl-wrap.is-done .mh-pl-expand {
-  animation: mh-pl-expand 0.9s ease-out both;
-}
-.mh-pl-wrap.is-done .mh-pl-expand.r2 {
-  animation-delay: 0.12s;
-}
-.mh-pl-wrap.is-done .mh-pl-expand.r3 {
-  animation-delay: 0.24s;
-}
-@keyframes mh-pl-expand {
-  0% {
-    transform: scale(0.25);
-    opacity: 0.9;
-  }
-  100% {
-    transform: scale(4.2);
-    opacity: 0;
-  }
 }
 
 /* ---- Card effects (Dec 2026) — original code; behaviours after the MIT
@@ -623,8 +459,6 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mh-pl-seal,
-  .mh-pl-dust,
   .mat-products .mat-product:first-child::before {
     animation: none;
   }
