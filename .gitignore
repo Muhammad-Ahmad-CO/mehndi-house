@@ -1,0 +1,11 @@
+node_modules
+dist
+*.tsbuildinfo
+shots
+shots-pl
+shots2
+verify
+probe.py
+probe2.py
+shots2.py
+shots3.py

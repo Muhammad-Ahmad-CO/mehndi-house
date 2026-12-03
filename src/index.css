@@ -1,0 +1,761 @@
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: #f3e8d4;
+}
+
+#root {
+  width: 100%;
+}
+
+/* ---- Companion sections (App-level only; the template component is untouched) ---- */
+/* Narrow screens: the sticky nav's mini wordmark ("MEHNDI HOUSE") is long
+   enough to collide with the centred MENU button — hide it on phones. */
+@media (max-width: 640px) {
+  .mat-root .mat-navbar.is-stuck .mat-mini-mark {
+    display: none !important;
+  }
+}
+
+.mh-extra {
+  background: #f3e8d4;
+  color: #2d1a13;
+  font-family: "Cormorant Garamond", Garamond, "Times New Roman", serif;
+  padding: clamp(48px, 6vw, 88px) clamp(16px, 3.2vw, 48px) clamp(56px, 7vw, 96px);
+}
+
+.mh-extra h2 {
+  font-weight: 500;
+  font-size: clamp(34px, 4.4vw, 58px);
+  line-height: 1.05;
+  color: #5a181c;
+  text-align: center;
+  margin: 0 0 10px;
+}
+
+.mh-extra .mh-sub {
+  text-align: center;
+  font-size: 19px;
+  line-height: 1.6;
+  color: #6b4a3f;
+  max-width: 60ch;
+  margin: 0 auto clamp(30px, 4vw, 48px);
+}
+
+.mh-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+.mh-card {
+  background: #fbf4e4;
+  border: 1px solid rgba(198, 154, 72, 0.55);
+  box-shadow: inset 0 0 0 5px #fbf4e4, inset 0 0 0 6px rgba(198, 154, 72, 0.4);
+  padding: 30px 26px 28px;
+  text-align: center;
+}
+
+.mh-card h3 {
+  font-family: Cinzel, Georgia, serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #5a181c;
+  margin: 0 0 14px;
+}
+
+.mh-card p {
+  font-size: 18px;
+  line-height: 1.55;
+  color: #3d2b23;
+  margin: 0 0 8px;
+}
+
+.mh-card p:last-child {
+  margin-bottom: 0;
+}
+
+.mh-card a {
+  color: #5a181c;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.mh-card .mh-small {
+  font-size: 16px;
+  font-style: italic;
+  color: #6b4a3f;
+}
+
+.mh-demo-note {
+  max-width: 1240px;
+  margin: 28px auto 0;
+  text-align: center;
+  font-size: 15px;
+  font-style: italic;
+  color: #6b4a3f;
+}
+
+@media (max-width: 900px) {
+  .mh-cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---- Checkout dialog (App-level; opened by the template's onCheckout) ---- */
+.mh-modal-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(45, 26, 19, 0.55);
+}
+
+.mh-modal {
+  width: min(560px, 100%);
+  max-height: 88vh;
+  overflow: auto;
+  background: #fbf4e4;
+  color: #2d1a13;
+  border: 1px solid #c69a48;
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.5);
+  padding: 30px 28px 26px;
+  font-family: "Cormorant Garamond", Garamond, serif;
+}
+
+.mh-modal h2 {
+  font-family: Cinzel, Georgia, serif;
+  font-size: 20px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #5a181c;
+  margin: 0 0 6px;
+}
+
+.mh-modal h3 {
+  font-family: Cinzel, Georgia, serif;
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #5a181c;
+  margin: 20px 0 8px;
+}
+
+.mh-modal p,
+.mh-modal li {
+  font-size: 18px;
+  line-height: 1.5;
+  margin: 0 0 6px;
+}
+
+.mh-modal ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.mh-modal .mh-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 18px;
+  padding: 5px 0;
+  border-bottom: 1px solid rgba(198, 154, 72, 0.35);
+}
+
+.mh-modal .mh-line b {
+  white-space: nowrap;
+}
+
+.mh-modal .mh-total {
+  font-size: 22px;
+  border-bottom: 0;
+}
+
+.mh-modal .mh-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.mh-modal button {
+  font-family: Cinzel, Georgia, serif;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  height: 46px;
+  padding: 0 22px;
+  border-radius: 999px;
+  cursor: pointer;
+  border: 1px solid #5a181c;
+}
+
+.mh-modal .mh-primary {
+  background: #5a181c;
+  color: #f3e8d4;
+  flex: 1;
+}
+
+.mh-modal .mh-ghost {
+  background: transparent;
+  color: #5a181c;
+}
+
+.mh-confirm {
+  text-align: center;
+  padding: 12px 0 4px;
+}
+
+.mh-confirm p {
+  font-size: 20px;
+}
+
+/* ---- Preloader (Dec 2026, v2) — original code; behaviour after the MIT
+   21st.dev Hand-Lettered Poster Preloader + Circle Reveal Loader,
+   re-implemented from their descriptions only. Palette is the site's own.
+   A layered ceremony: mandala blooms in stages, a henna-cone stroke
+   pipes a paisley curl, the wordmark rises and takes a gold shimmer,
+   a seal of circular text turns, gold dust drifts, and the stage lifts
+   away through a growing Mughal-arch opening. ---- */
+.mh-pl-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  pointer-events: none;
+}
+.mh-pl-maskdef {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+.mh-pl-archhole {
+  /* The scale origin is baked into the inline transform (see Preloader):
+     transform-box collapses inside a <mask>, so fill-box cannot be used. */
+}
+.mh-pl {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #f3e8d4;
+  color: #5a181c;
+  overflow: hidden;
+  pointer-events: auto;
+  /* Exit: the parchment lifts away through a growing arch hole. If the
+     mask ever failed to apply, the delayed fade below still clears the
+     stage gracefully instead of popping it away. */
+  transition: opacity 0.45s ease 0.5s;
+}
+.mh-pl-wrap.is-done .mh-pl {
+  -webkit-mask-image: url(#mh-pl-archmask);
+  mask-image: url(#mh-pl-archmask);
+  opacity: 0;
+}
+.mh-pl-in {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 0 20px;
+  transition: opacity 0.3s ease;
+}
+.mh-pl-wrap.is-done .mh-pl-in {
+  opacity: 0;
+}
+.mh-pl-dust {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 233, 168, 0.95), rgba(198, 154, 72, 0.55) 60%, transparent 75%);
+  opacity: 0.35;
+  animation: mh-pl-dust 5s ease-in-out infinite alternate;
+}
+@keyframes mh-pl-dust {
+  from {
+    transform: translateY(10px);
+    opacity: 0.15;
+  }
+  to {
+    transform: translateY(-16px);
+    opacity: 0.65;
+  }
+}
+.mh-pl-ring {
+  flex: none;
+  min-width: 0;
+  width: clamp(190px, 46vw, 260px);
+  aspect-ratio: 1;
+}
+.mh-pl-ring svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+/* Outer scalloped ring draws itself in. */
+.mh-pl-draw {
+  stroke-dashoffset: 100;
+  animation: mh-pl-draw 0.9s ease-in-out 0.05s forwards;
+}
+@keyframes mh-pl-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.mh-pl-fadein {
+  opacity: 0;
+  animation: mh-pl-fadein 0.8s ease 0.35s forwards;
+}
+@keyframes mh-pl-fadein {
+  to {
+    opacity: 1;
+  }
+}
+/* Petal rings unfurl one petal after another. */
+.mh-pl-petal {
+  opacity: 0;
+  transform: scale(0.2);
+  transform-box: view-box;
+  transform-origin: 160px 160px;
+  animation: mh-pl-unfurl 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+@keyframes mh-pl-unfurl {
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+/* Rosette core blooms open. */
+.mh-pl-core {
+  opacity: 0;
+  transform: scale(0.4);
+  transform-box: view-box;
+  transform-origin: 160px 160px;
+  animation: mh-pl-unfurl 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.65s forwards;
+}
+/* Turning seal of circular text around the mandala. */
+.mh-pl-seal {
+  animation: mh-pl-sealspin 36s linear infinite;
+  transform-box: view-box;
+  transform-origin: 160px 160px;
+}
+@keyframes mh-pl-sealspin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.mh-pl-sealtext {
+  font-family: Cinzel, Georgia, serif;
+  font-size: 11.5px;
+  letter-spacing: 2.6px;
+  fill: #8a6a3b;
+}
+/* Henna-cone stroke: the paisley curl pipes itself across the mandala. */
+.mh-pl-paisley {
+  stroke-dashoffset: 100;
+  animation: mh-pl-draw 0.9s ease-in-out 0.7s forwards;
+}
+.mh-pl-tip {
+  opacity: 0;
+  animation: mh-pl-tipfade 0.45s ease 1.65s both;
+}
+@keyframes mh-pl-tipfade {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.mh-pl-word {
+  margin: 0;
+  font-family: Cinzel, Georgia, serif;
+  font-size: clamp(24px, 6vw, 42px);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-align: center;
+  white-space: nowrap;
+}
+.mh-pl-word span {
+  display: inline-block;
+  /* Rise, then a gold shimmer sweep across the settled letters. */
+  background: linear-gradient(100deg, #5a181c 42%, #a8822f 48%, #ffe9a8 50%, #a8822f 52%, #5a181c 58%);
+  background-size: 250% 100%;
+  background-position: 110% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: mh-pl-letter 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both, mh-pl-shine 0.9s ease both;
+}
+@keyframes mh-pl-letter {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes mh-pl-shine {
+  from {
+    background-position: 110% 0;
+  }
+  to {
+    background-position: -110% 0;
+  }
+}
+.mh-pl-tag {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  opacity: 0;
+  animation: mh-pl-fadein 0.7s ease 1.5s forwards;
+}
+.mh-pl-tag i {
+  display: block;
+  width: 34px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #c69a48);
+}
+.mh-pl-tag i:last-child {
+  background: linear-gradient(90deg, #c69a48, transparent);
+}
+.mh-pl-tag span {
+  font-family: "Cormorant Garamond", Garamond, serif;
+  font-size: 15px;
+  font-style: italic;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  text-align: center;
+  color: #8a6a3b;
+  white-space: nowrap;
+}
+.mh-pl-est {
+  margin: -6px 0 0;
+  font-family: Cinzel, Georgia, serif;
+  font-size: 11px;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  text-align: center;
+  color: #8a6a3b;
+  opacity: 0;
+  animation: mh-pl-fadein 0.7s ease 1.65s forwards;
+}
+.mh-pl-bar {
+  width: min(260px, 64vw);
+  height: 1px;
+  background: rgba(198, 154, 72, 0.35);
+  position: relative;
+}
+.mh-pl-bar i {
+  display: block;
+  height: 100%;
+  background: #c69a48;
+  transition: width 0.12s linear;
+}
+.mh-pl-bar i::after {
+  content: "";
+  position: absolute;
+  right: -3px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  background: #c69a48;
+  transform: translateY(-50%) rotate(45deg);
+}
+.mh-pl-count {
+  margin: 0;
+  font-family: Cinzel, Georgia, serif;
+  font-size: 15px;
+  letter-spacing: 0.22em;
+  color: #5a181c;
+}
+.mh-pl-expand {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 60vmin;
+  height: 60vmin;
+  margin: -30vmin 0 0 -30vmin;
+  border: 1px solid rgba(198, 154, 72, 0.85);
+  border-radius: 50%;
+  opacity: 0;
+}
+.mh-pl-wrap.is-done .mh-pl-expand {
+  animation: mh-pl-expand 0.9s ease-out both;
+}
+.mh-pl-wrap.is-done .mh-pl-expand.r2 {
+  animation-delay: 0.12s;
+}
+.mh-pl-wrap.is-done .mh-pl-expand.r3 {
+  animation-delay: 0.24s;
+}
+@keyframes mh-pl-expand {
+  0% {
+    transform: scale(0.25);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(4.2);
+    opacity: 0;
+  }
+}
+
+/* ---- Card effects (Dec 2026) — original code; behaviours after the MIT
+   21st.dev Glare Card, Glowing Effect, Border Beam and Tilt Card,
+   re-implemented from their descriptions only. ---- */
+
+/* Best-seller arches: warm gold glare follows the pointer + tiny tilt/lift.
+   The template already zooms the photo itself on hover (scale 1.07). */
+.mat-product .mat-arch {
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  will-change: transform;
+}
+.mat-product:hover .mat-arch {
+  transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-5px);
+}
+.mat-product .mat-arch::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  border-radius: 50% 50% 10px 10px / 26% 26% 10px 10px;
+  background: radial-gradient(
+    220px 220px at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 233, 168, 0.55),
+    rgba(198, 154, 72, 0.18) 45%,
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 0.45s ease;
+  mix-blend-mode: screen;
+}
+.mat-product:hover .mat-arch::after {
+  opacity: 1;
+}
+.mat-product .mat-badge,
+.mat-product .mat-quick {
+  z-index: 4;
+}
+
+/* Collection plates, bento tiles and companion cards: soft gold glow that
+   blooms near the cursor and fades on leave; idle cards stay still. */
+.mat-plate::after,
+.mat-tile::after,
+.mat-hl::after,
+.mat-designs::after,
+.mh-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    260px 260px at var(--mx, 50%) var(--my, 50%),
+    rgba(198, 154, 72, 0.38),
+    rgba(198, 154, 72, 0.12) 45%,
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+.mat-plate:hover::after,
+.mat-tile:hover::after,
+.mat-hl:hover::after,
+.mat-designs:hover::after,
+.mh-card:hover::after {
+  opacity: 1;
+}
+/* The feature tile's photo sits above a plain ::after, so lift the glow
+   above the photo but keep the framed label on top. */
+.mat-tile::after {
+  z-index: 2;
+}
+.mat-tile .mat-frame-box {
+  z-index: 3;
+}
+
+/* Border beam — first best-seller card ONLY: one small glowing gold comet
+   travelling continuously around the card's border. */
+@property --mh-beam {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+.mat-products .mat-product:first-child {
+  position: relative;
+}
+.mat-products .mat-product:first-child::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  z-index: 5;
+  pointer-events: none;
+  border-radius: 20px;
+  padding: 2px;
+  background: conic-gradient(
+    from var(--mh-beam, 0deg),
+    transparent 0deg,
+    transparent 315deg,
+    rgba(198, 154, 72, 0) 330deg,
+    #c69a48 348deg,
+    #ffe9a8 356deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: mh-beam-spin 4.5s linear infinite;
+}
+@keyframes mh-beam-spin {
+  to {
+    --mh-beam: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mh-pl-seal,
+  .mh-pl-dust,
+  .mat-products .mat-product:first-child::before {
+    animation: none;
+  }
+}
+
+/* ---- Polish pass (Dec 2026) — same palette, same fonts, same ornaments.
+   Only App-level overrides; the template's own animations are untouched. ---- */
+
+/* 1. Buttons / CTAs: a soft light sweep + gentle lift on hover. The gold
+   variant keeps its own gilt slide; the sweep is an overlay above it. */
+.mat-btn,
+.mh-modal button {
+  position: relative;
+  overflow: hidden;
+}
+.mat-btn::after,
+.mh-modal button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 42%, rgba(255, 248, 220, 0.38) 50%, transparent 58%);
+  transform: translateX(-130%);
+  transition: transform 0.7s ease;
+}
+.mat-btn:hover::after,
+.mh-modal button:hover::after {
+  transform: translateX(130%);
+}
+.mat-btn:hover {
+  transform: translateY(-2px);
+}
+.mh-modal button:hover {
+  transform: translateY(-1px);
+}
+
+/* 2. Section headings: thin gold rules flanking the kicker, so each
+   section opens with a proper wedding-card flourish. */
+.mat-kicker::before,
+.mat-kicker::after {
+  content: "";
+  width: 30px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #c69a48);
+  flex: none;
+}
+.mat-kicker::after {
+  background: linear-gradient(90deg, #c69a48, transparent);
+}
+
+/* 3. Footer: a gold rule with a diamond above the brand, and a hairline
+   above the link columns. */
+.mat-footer-brand::before {
+  content: "";
+  display: block;
+  width: 120px;
+  height: 1px;
+  margin: 0 auto 4px;
+  background: linear-gradient(90deg, transparent, #c69a48, transparent);
+  box-shadow: 0 7px 0 -3px rgba(198, 154, 72, 0.6);
+}
+.mat-footer-in {
+  border-top: 1px solid rgba(198, 154, 72, 0.35);
+}
+
+/* 4. Stain study: the slider thumb grows on hover/focus, the track glows,
+   and the chosen shade gets a soft gold halo. */
+.mat-hours input::-webkit-slider-thumb {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.mat-hours input:hover::-webkit-slider-thumb,
+.mat-hours input:focus-visible::-webkit-slider-thumb {
+  transform: scale(1.18);
+  box-shadow: 0 0 0 6px rgba(198, 154, 72, 0.25), 0 2px 10px rgba(90, 24, 28, 0.4);
+}
+.mat-hours input::-moz-range-thumb {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.mat-hours input:hover::-moz-range-thumb,
+.mat-hours input:focus-visible::-moz-range-thumb {
+  transform: scale(1.18);
+  box-shadow: 0 0 0 6px rgba(198, 154, 72, 0.25), 0 2px 10px rgba(90, 24, 28, 0.4);
+}
+.mat-shade.is-on {
+  box-shadow: 0 0 0 3px rgba(198, 154, 72, 0.35), 0 10px 22px -12px rgba(198, 154, 72, 0.7);
+}
+
+/* 5. Design booker: rows wash gold on hover and show their diamond early. */
+.mat-design-row:hover {
+  background: color-mix(in oklab, #c69a48 10%, transparent);
+}
+.mat-design-row:hover::before {
+  transform: translateY(-50%) rotate(45deg) scale(1);
+}
+
+/* 6. Cart drawer + checkout: a gold inner edge on the drawer, a framed
+   checkout panel, and a gold rule under its headings. */
+.mat-drawer {
+  box-shadow: -30px 0 60px -30px rgba(0, 0, 0, 0.45), inset 4px 0 0 #c69a48;
+}
+.mat-drawer-head {
+  border-bottom: 1px solid rgba(198, 154, 72, 0.4);
+}
+.mh-modal {
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.5), inset 0 0 0 5px #fbf4e4, inset 0 0 0 6px rgba(198, 154, 72, 0.5);
+}
+.mh-modal h2::after {
+  content: "";
+  display: block;
+  width: 54px;
+  height: 1px;
+  margin-top: 10px;
+  background: linear-gradient(90deg, #c69a48, transparent);
+}
+
+/* 7. Cards at rest stay still; on hover they cast one soft warm shadow
+   (drop-shadow, so the template's inset gold frames are untouched). */
+.mat-plate:hover,
+.mat-hl:hover,
+.mat-tile:hover {
+  filter: drop-shadow(0 16px 24px rgba(90, 24, 28, 0.28));
+}
+
+/* 8. Companion section: a gold rule under its heading. */
+.mh-extra h2::after {
+  content: "";
+  display: block;
+  width: 72px;
+  height: 1px;
+  margin: 16px auto 0;
+  background: linear-gradient(90deg, transparent, #c69a48, transparent);
+}
+
+
