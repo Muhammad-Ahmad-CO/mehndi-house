@@ -12,10 +12,115 @@ const CITIES =
 
 type CheckoutState = { bag: MehndiBagItem[]; total: number } | null;
 
+// The template's navigation is a stub by design: every nav link, hero CTA,
+// "Book this design", collection CTA and footer link calls onNavigate and
+// nothing else. The demo passed a no-op, so every one of those buttons
+// visibly did nothing (reported 3 Dec ~21:33 PKT: "koi bhi button kaam
+// nahi kar raha"). This map gives each target a real destination on the
+// page; targets with no section get a short demo note instead.
+const NAV_TARGETS: Record<string, string> = {
+  shop: ".mat-sellers",
+  "henna powder": ".mat-sellers",
+  cones: ".mat-sellers",
+  aftercare: ".mat-sellers",
+  "gift boxes": ".mat-sellers",
+  powder: ".mat-sellers",
+  bridal: ".mat-designs",
+  "book an artist": ".mat-designs",
+  "trousseau sets": ".mat-edit",
+  consultation: ".mat-designs",
+  "bridal booking": ".mat-designs",
+  trousseau: ".mat-edit",
+  tattoos: ".mat-plates",
+  stencils: ".mat-plates",
+  "jagua gel": ".mat-plates",
+  kits: ".mat-plates",
+  "temporary mehndi kits": ".mat-plates",
+  "natural henna cones": ".mat-sellers",
+  atelier: ".mat-heritage",
+  story: ".mat-heritage",
+  "find an artist": ".mat-heritage",
+  workshops: ".mat-heritage",
+  journal: ".mat-footer",
+  shipping: ".mh-extra",
+  "stain care": ".mat-studysec",
+  returns: ".mh-extra",
+  contact: ".mh-extra",
+  search: ".mat-sellers",
+};
+
+const DESIGNS = [
+  { name: "Arabic vine", time: "40 min", price: 2500 },
+  { name: "Traditional full hand", time: "3 h", price: 12000 },
+  { name: "Bridal feet", time: "2 h", price: 8000 },
+  { name: "Minimal finger caps", time: "15 min", price: 1000 },
+];
+
 export default function App() {
   const [checkout, setCheckout] = React.useState<CheckoutState>(null);
   const [placed, setPlaced] = React.useState(false);
+  const [note, setNote] = React.useState<string | null>(null);
+  const noteTimer = React.useRef(0);
   useCardFx();
+
+  const showNote = (text: string) => {
+    setNote(text);
+    if (noteTimer.current) window.clearTimeout(noteTimer.current);
+    noteTimer.current = window.setTimeout(() => setNote(null), 3000);
+  };
+
+  // Every template navigation target now does something visible: scroll to
+  // its section, or a short demo note when there is no section for it.
+  const handleNavigate = (target: string) => {
+    if (target.startsWith("book:")) {
+      const name = target.slice(5);
+      const d = DESIGNS.find((x) => x.name === name);
+      document.querySelector(".mat-designs")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      showNote(
+        d
+          ? `${d.name} · ${d.time} · ${fmt(d.price)} — bookings are confirmed by email (demo)`
+          : "Design noted — bookings are confirmed by email (demo)",
+      );
+      return;
+    }
+    if (target.startsWith("search:")) {
+      document.querySelector(".mat-sellers")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+    if (target === "newsletter") {
+      showNote("Shukriya — you're on the list (demo). One letter a month.");
+      return;
+    }
+    if (target === "account") {
+      showNote("Accounts aren't part of this demo shop.");
+      return;
+    }
+    if (target === "wishlist") {
+      showNote("Wishlist isn't part of this demo shop.");
+      return;
+    }
+    if (target === "gift cards") {
+      showNote("Gift cards aren't part of this demo shop.");
+      return;
+    }
+    if (target === "home") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    const sel = NAV_TARGETS[target] ?? ".mat-sellers";
+    document.querySelector(sel)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  React.useEffect(() => {
+    if (!checkout) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeCheckout();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [checkout]);
+
+  React.useEffect(() => () => window.clearTimeout(noteTimer.current), []);
 
   const shipping = checkout ? (checkout.total >= 2000 ? 0 : 200) : 0;
   const grandTotal = checkout ? checkout.total + shipping : 0;
@@ -110,12 +215,7 @@ export default function App() {
           title: "Mehndi Designs",
           blurb: "Choose a style; an atelier artist comes to you.",
           cta: "Book this design",
-          items: [
-            { name: "Arabic vine", time: "40 min", price: 2500 },
-            { name: "Traditional full hand", time: "3 h", price: 12000 },
-            { name: "Bridal feet", time: "2 h", price: 8000 },
-            { name: "Minimal finger caps", time: "15 min", price: 1000 },
-          ],
+          items: DESIGNS,
         }}
         collectionsHead={{ kicker: "Shop by ritual", title: "The Mehndi Edit" }}
         collections={[
@@ -170,7 +270,7 @@ export default function App() {
           { id: "jagua", name: "Jagua black", hex: "#1f1b2a" },
         ]}
         onCheckout={(bag, total) => setCheckout({ bag, total })}
-        onNavigate={() => undefined}
+        onNavigate={handleNavigate}
         onAddToCart={() => undefined}
       />
 
@@ -214,10 +314,10 @@ export default function App() {
         </p>
       </section>
 
-      {/* Checkout dialog */}
+      {/* Checkout dialog — backdrop click closes it, Escape closes it too. */}
       {checkout && (
-        <div className="mh-modal-wrap" role="dialog" aria-modal="true" aria-label="Checkout">
-          <div className="mh-modal">
+        <div className="mh-modal-wrap" role="dialog" aria-modal="true" aria-label="Checkout" onClick={closeCheckout}>
+          <div className="mh-modal" onClick={(e) => e.stopPropagation()}>
             {placed ? (
               <div className="mh-confirm">
                 <h2>Shukriya — Order Noted</h2>
@@ -275,6 +375,13 @@ export default function App() {
               </>
             )}
           </div>
+        </div>
+      )}
+
+      {/* Short demo note for navigation targets that have no section. */}
+      {note && (
+        <div className="mh-note" role="status">
+          {note}
         </div>
       )}
     </div>
